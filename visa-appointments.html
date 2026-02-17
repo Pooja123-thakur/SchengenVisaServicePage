@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisaEdge — Appointment Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0f2040;
+  --navy-mid: #1a3560;
+  --navy-light: #243f72;
+  --gold: #c9922a;
+  --gold-light: #e5b253;
+  --gold-pale: #fdf3e3;
+  --cream: #fafaf8;
+  --white: #ffffff;
+  --slate: #5a6b82;
+  --slate-light: #8fa0b5;
+  --border: #dde5ee;
+  --success: #1a7f5a;
+  --success-bg: #edfaf4;
+  --danger: #c0392b;
+  --shadow-sm: 0 2px 8px rgba(15,32,64,0.08);
+  --shadow-md: 0 8px 24px rgba(15,32,64,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #eef1f7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* TOPBAR */
+.topbar {
+  width: 100%;
+  background: var(--navy);
+  padding: 14px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo { font-family: 'Fraunces', serif; font-size: 22px; color: #fff; }
+.logo span { color: var(--gold-light); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: color 0.2s;
+}
+.back-link:hover { color: white; }
+
+/* PAGE HERO */
+.page-hero {
+  width: 100%;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  padding: 48px 40px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.page-hero-inner { max-width: 1080px; width: 100%; padding-bottom: 0; }
+.hero-eyebrow {
+  display: inline-block;
+  background: rgba(229,178,83,0.2); color: var(--gold-light);
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 100px; margin-bottom: 14px;
+  border: 1px solid rgba(229,178,83,0.3);
+}
+.page-hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 38px; font-weight: 600; color: white; line-height: 1.2; margin-bottom: 10px;
+}
+.page-hero p { color: rgba(255,255,255,0.65); font-size: 15px; margin-bottom: 32px; }
+
+/* CONTEXT STRIP */
+.context-strip {
+  display: flex; gap: 0;
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-bottom: none;
+}
+.ctx-item {
+  flex: 1; padding: 16px 20px;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+.ctx-item:last-child { border-right: none; }
+.ctx-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+.ctx-val { font-size: 14px; font-weight: 600; color: white; }
+
+/* MAIN WRAPPER */
+.wrapper {
+  max-width: 1080px;
+  width: 100%;
+  padding: 0 24px 60px;
+}
+
+/* GRID LAYOUT */
+.apt-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* LEFT: CALENDAR CARD */
+.cal-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.cal-card-head {
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--cream);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cal-card-head h2 {
+  font-family: 'Fraunces', serif; font-size: 20px; color: var(--navy);
+}
+.cal-card-body { padding: 24px 28px; }
+
+/* MONTH NAV */
+.month-nav {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+}
+.month-nav h3 { font-family: 'Fraunces', serif; font-size: 22px; color: var(--navy); }
+.nav-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--cream); border: 1.5px solid var(--border);
+  cursor: pointer; font-size: 16px; color: var(--slate);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-family: inherit;
+}
+.nav-btn:hover { background: var(--navy); color: white; border-color: var(--navy); }
+
+/* CAL GRID */
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px;
+}
+.cal-dow {
+  text-align: center; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px; color: var(--slate-light); padding: 8px 0;
+}
+.cal-cell {
+  aspect-ratio: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  border-radius: 10px; font-size: 14px; font-weight: 500;
+  color: var(--slate-light); cursor: default;
+  transition: all 0.2s; position: relative;
+}
+.cal-cell .cell-num { font-size: 15px; font-weight: 600; line-height: 1; }
+.cal-cell .cell-slots { font-size: 10px; font-weight: 600; margin-top: 3px; }
+.cal-cell.avail {
+  background: var(--success-bg); color: var(--success);
+  border: 1.5px solid rgba(26,127,90,0.2); cursor: pointer;
+}
+.cal-cell.avail:hover { background: var(--success); color: white; transform: scale(1.06); }
+.cal-cell.avail.picked { background: var(--success); color: white; box-shadow: 0 4px 14px rgba(26,127,90,0.35); transform: scale(1.06); }
+.cal-cell.limited {
+  background: #fff8ee; color: var(--gold);
+  border: 1.5px solid rgba(201,146,42,0.25); cursor: pointer;
+}
+.cal-cell.limited:hover { background: var(--gold); color: white; }
+.cal-cell.limited.picked { background: var(--gold); color: white; }
+.cal-cell.past { opacity: 0.3; }
+
+/* LEGEND */
+.cal-legend {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--slate); }
+.l-dot { width: 10px; height: 10px; border-radius: 3px; }
+.l-green { background: var(--success); }
+.l-amber { background: var(--gold); }
+.l-grey { background: var(--border); }
+
+/* TIME SLOTS PANEL */
+.time-slots-panel {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  display: none;
+}
+.time-slots-panel.show { display: block; }
+.time-slots-panel h4 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--slate-light); margin-bottom: 14px;
+}
+.time-slot-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.time-slot {
+  padding: 12px 10px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); text-align: center;
+  cursor: pointer; transition: all 0.2s; background: var(--cream);
+  font-size: 14px; font-weight: 600; color: var(--slate);
+}
+.time-slot:hover { border-color: var(--navy-mid); color: var(--navy); background: white; }
+.time-slot.chosen-time { background: var(--navy); color: white; border-color: var(--navy); }
+.time-slot.full { opacity: 0.4; cursor: not-allowed; }
+.time-slot .ts-sub { font-size: 11px; font-weight: 400; opacity: 0.8; margin-top: 2px; }
+
+/* RIGHT: SUBSCRIPTION + SUMMARY */
+.right-col { display: flex; flex-direction: column; gap: 20px; }
+
+/* PLAN CARD */
+.plan-section {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.plan-section-head {
+  background: var(--navy); padding: 18px 22px;
+}
+.plan-section-head h3 { font-family: 'Fraunces', serif; font-size: 17px; color: white; }
+.plan-section-head p { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+.plan-section-body { padding: 18px; }
+
+.billing-toggle {
+  display: flex; background: var(--cream); padding: 4px; border-radius: 100px;
+  border: 1px solid var(--border); margin-bottom: 16px;
+}
+.bill-btn {
+  flex: 1; text-align: center; padding: 9px;
+  border-radius: 100px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; background: none; color: var(--slate);
+  transition: all 0.25s; font-family: inherit;
+}
+.bill-btn.active { background: var(--navy); color: white; }
+
+.plan-option {
+  border: 2px solid var(--border); border-radius: var(--radius-sm);
+  padding: 16px; margin-bottom: 10px; cursor: pointer;
+  transition: all 0.25s; display: flex; gap: 12px; align-items: flex-start;
+}
+.plan-option:last-child { margin-bottom: 0; }
+.plan-option:hover { border-color: #b0becc; }
+.plan-option.selected { border-color: var(--gold); background: var(--gold-pale); }
+.p-radio {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.plan-option.selected .p-radio { border-color: var(--gold); background: var(--gold); }
+.p-radio-dot { width: 8px; height: 8px; border-radius: 50%; background: white; opacity: 0; transition: opacity 0.2s; }
+.plan-option.selected .p-radio-dot { opacity: 1; }
+.p-info {}
+.p-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+.p-price { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--navy); margin: 4px 0; }
+.p-price span { font-size: 13px; font-weight: 400; color: var(--slate); font-family: 'DM Sans', sans-serif; }
+.p-feats { display: flex; flex-direction: column; gap: 4px; }
+.p-feats li {
+  list-style: none; font-size: 12px; color: var(--slate);
+  display: flex; gap: 6px;
+}
+.p-feats li::before { content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0; }
+.plan-badge {
+  display: inline-block; background: var(--gold); color: white;
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px;
+  margin-left: 6px; vertical-align: middle;
+}
+
+/* BOOKING SUMMARY */
+.summary-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden;
+  position: sticky; top: 20px;
+}
+.summary-head {
+  background: var(--cream); padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.summary-head h3 { font-family: 'Fraunces', serif; font-size: 16px; color: var(--navy); }
+.summary-body { padding: 18px 20px; }
+.sum-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 10px 0; border-bottom: 1px solid var(--border); gap: 12px;
+}
+.sum-row:last-child { border-bottom: none; }
+.sum-label { font-size: 13px; color: var(--slate); }
+.sum-val { font-size: 13px; font-weight: 600; color: var(--navy); text-align: right; max-width: 160px; }
+.sum-val.empty { color: var(--slate-light); font-weight: 400; font-style: italic; }
+.sum-total {
+  background: var(--navy); border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-top: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sum-total span:first-child { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7); }
+.sum-total span:last-child { font-family: 'Fraunces', serif; font-size: 22px; color: var(--gold-light); }
+
+/* CTA BUTTON */
+.btn-confirm {
+  width: 100%; padding: 16px;
+  background: var(--gold); color: white; border: none;
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  margin-top: 14px; transition: all 0.25s;
+  box-shadow: 0 4px 14px rgba(201,146,42,0.3);
+}
+.btn-confirm:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,146,42,0.4); }
+.btn-confirm:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-back {
+  width: 100%; padding: 13px;
+  background: transparent; color: var(--slate); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px;
+  transition: all 0.25s;
+}
+.btn-back:hover { border-color: var(--navy); color: var(--navy); background: var(--cream); }
+
+/* WHAT YOU GET */
+.benefits-card {
+  background: var(--navy); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow-md);
+}
+.benefits-card h4 {
+  font-family: 'Fraunces', serif; font-size: 16px; color: white; margin-bottom: 14px;
+}
+.benefit-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.benefit-row:last-child { border: none; }
+.ben-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(229,178,83,0.15); display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.benefit-row p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+.benefit-row p strong { color: white; }
+
+/* SUCCESS STATE */
+#confirmSuccessPanel {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(10,20,40,0.7); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.success-box {
+  background: white; border-radius: 24px;
+  padding: 52px 44px; text-align: center;
+  max-width: 480px; width: 100%;
+  box-shadow: 0 32px 80px rgba(10,20,40,0.4);
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } }
+.s-ring {
+  width: 84px; height: 84px; border-radius: 50%;
+  background: var(--success-bg); border: 3px solid var(--success);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; margin: 0 auto 22px;
+}
+.success-box h2 { font-family: 'Fraunces', serif; font-size: 28px; color: var(--navy); margin-bottom: 10px; }
+.success-box p { font-size: 15px; color: var(--slate); line-height: 1.6; margin-bottom: 8px; }
+.slot-confirm-box {
+  background: var(--success-bg); border: 1.5px solid rgba(26,127,90,0.3);
+  border-radius: var(--radius-sm); padding: 16px 20px; margin: 20px 0;
+}
+.slot-confirm-box p { font-size: 14px; color: var(--success); font-weight: 600; margin: 0; }
+.btn-return {
+  display: block; width: 100%; padding: 14px;
+  background: var(--navy); color: white; border: none;
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px;
+  transition: all 0.25s; text-decoration: none;
+  box-shadow: 0 4px 12px rgba(15,32,64,0.2);
+}
+.btn-return:hover { background: var(--navy-mid); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .apt-layout { grid-template-columns: 1fr; }
+  .page-hero { padding: 32px 20px 0; }
+  .page-hero h1 { font-size: 28px; }
+  .wrapper { padding: 0 16px 40px; }
+  .context-strip { flex-wrap: wrap; }
+  .time-slot-grid { grid-template-columns: repeat(2,1fr); }
+  .topbar { padding: 14px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Visa<span>Edge</span></div>
+  <a class="back-link" onclick="goBack()">← Back to application</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="hero-eyebrow">Appointment Center</div>
+    <h1>Find the perfect<br><em style="font-style:italic; color:var(--gold-light);">consulate slot</em></h1>
+    <p>All available German Embassy appointments — New Delhi, Mumbai & Chennai jurisdictions</p>
+    <div class="context-strip">
+      <div class="ctx-item"><div class="ctx-label">Visa Type</div><div class="ctx-val">Germany Schengen</div></div>
+      <div class="ctx-item"><div class="ctx-label">Jurisdiction</div><div class="ctx-val">New Delhi</div></div>
+      <div class="ctx-item"><div class="ctx-label">Available This Month</div><div class="ctx-val" style="color:var(--gold-light);" id="avail-count">Loading…</div></div>
+      <div class="ctx-item"><div class="ctx-label">Next Open Slot</div><div class="ctx-val" id="next-slot-label">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+  <div class="apt-layout">
+
+    <!-- LEFT: CALENDAR -->
+    <div>
+      <div class="cal-card">
+        <div class="cal-card-head">
+          <h2>Select appointment date</h2>
+          <div style="font-size:13px; color:var(--slate);">Click an available date, then choose a time</div>
+        </div>
+        <div class="cal-card-body">
+          <div class="month-nav">
+            <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+            <h3 id="cal-month-label">March 2026</h3>
+            <button class="nav-btn" onclick="changeMonth(1)">›</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-legend">
+            <div class="legend-item"><div class="l-dot l-green"></div>Available</div>
+            <div class="legend-item"><div class="l-dot l-amber"></div>Limited (1–2 slots)</div>
+            <div class="legend-item"><div class="l-dot l-grey"></div>Fully booked</div>
+          </div>
+
+          <!-- TIME SLOTS (shown after date picked) -->
+          <div class="time-slots-panel" id="time-slots-panel">
+            <h4 id="time-slots-title">Available times — —</h4>
+            <div class="time-slot-grid" id="time-slot-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: PLAN + SUMMARY -->
+    <div class="right-col">
+
+      <!-- SUBSCRIPTION PLAN -->
+      <div class="plan-section">
+        <div class="plan-section-head">
+          <h3>Slot Monitor Subscription</h3>
+          <p>Required to access & book from full calendar</p>
+        </div>
+        <div class="plan-section-body">
+          <div class="billing-toggle">
+            <button class="bill-btn active" onclick="setBilling(this,'monthly')">Monthly</button>
+            <button class="bill-btn" onclick="setBilling(this,'quarterly')">3 Months&nbsp;<span style="background:var(--gold);color:white;font-size:10px;padding:1px 6px;border-radius:100px;font-weight:700;">Save 20%</span></button>
+          </div>
+          <div class="plan-option selected" id="plan-basic" onclick="selectPlan(this,'basic')">
+            <div class="p-radio"><div class="p-radio-dot"></div></div>
+            <div class="p-info">
+              <div class="p-name">Slot Monitor</div>
+              <div class="p-price"><span id="basic-price">₹499</span><span> /month</span></div>
+              <ul class="p-feats">
+                <li>Real-time alerts for new slots</li>
+                <li>Full calendar access</li>
+                <li>Email + SMS notifications</li>
+              </ul>
+            </div>
+          </div>
+          <div class="plan-option" id="plan-priority" onclick="selectPlan(this,'priority')">
+            <div class="p-radio"><div class="p-radio-dot"></div></div>
+            <div class="p-info">
+              <div class="p-name">Priority Access <span class="plan-badge">Top Pick</span></div>
+              <div class="p-price"><span id="priority-price">₹999</span><span> /month</span></div>
+              <ul class="p-feats">
+                <li>Everything in Slot Monitor</li>
+                <li>10-min slot hold on selection</li>
+                <li>One-click confirm via SMS</li>
+                <li>Free rescheduling (unlimited)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOKING SUMMARY -->
+      <div class="summary-card">
+        <div class="summary-head"><h3>Booking Summary</h3></div>
+        <div class="summary-body">
+          <div class="sum-row">
+            <span class="sum-label">Date</span>
+            <span class="sum-val empty" id="sum-date">Not selected</span>
+          </div>
+          <div class="sum-row">
+            <span class="sum-label">Time</span>
+            <span class="sum-val empty" id="sum-time">Not selected</span>
+          </div>
+          <div class="sum-row">
+            <span class="sum-label">Location</span>
+            <span class="sum-val">German Embassy, Chanakyapuri, New Delhi</span>
+          </div>
+          <div class="sum-row">
+            <span class="sum-label">Plan</span>
+            <span class="sum-val" id="sum-plan">Slot Monitor</span>
+          </div>
+          <div class="sum-total">
+            <span>Subscription</span>
+            <span id="sum-total-price">₹499/mo</span>
+          </div>
+          <button class="btn-confirm" id="confirm-btn" disabled onclick="confirmBooking()">
+            Confirm & lock this slot →
+          </button>
+          <button class="btn-back" onclick="goBack()">← Back to application</button>
+        </div>
+      </div>
+
+      <!-- BENEFITS -->
+      <div class="benefits-card">
+        <h4>Why subscribe?</h4>
+        <div class="benefit-row">
+          <div class="ben-icon">⚡</div>
+          <p><strong>Real-time availability</strong> — German consulate slots vanish within minutes. Our monitor catches them instantly.</p>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-icon">🔔</div>
+          <p><strong>Instant alerts</strong> — SMS + email the moment a slot matching your profile opens up.</p>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-icon">🔒</div>
+          <p><strong>Slot hold</strong> — Priority plan holds your slot for 10 minutes while you confirm, no rush.</p>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-icon">↩️</div>
+          <p><strong>Free rescheduling</strong> — Plans change. Move your appointment at no extra cost.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div id="confirmSuccessPanel" style="display:none;">
+  <div class="success-box">
+    <div class="s-ring">✓</div>
+    <h2>Slot confirmed!</h2>
+    <p>Your appointment has been locked in. We'll send confirmation to your registered email & phone.</p>
+    <div class="slot-confirm-box">
+      <p id="success-slot-text">—</p>
+    </div>
+    <p style="font-size:13px; color:var(--slate);">Returning you to the application to continue your visa process.</p>
+    <button class="btn-return" onclick="returnToApp()">Continue application →</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let calState = { month: 2, year: 2026, pickedDate: null, pickedTime: null, plan: 'basic', billing: 'monthly' };
+
+// Slot data per month (0-indexed)
+const slotData = {
+  2: { avail: [5,6,12,13,19,20,26,27], limited: [3,10,24], nextSlot: 'March 5' },
+  3: { avail: [2,3,9,10,16,17,23,24], limited: [1,8,15,22], nextSlot: 'April 2' },
+  4: { avail: [7,8,14,15,21,22], limited: [6,13,20], nextSlot: 'May 6' },
+};
+
+const timeSlotsByDay = {
+  avail: ['09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM'],
+  limited: ['10:30 AM', '02:30 PM'],
+};
+
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function initPage() {
+  const data = slotData[calState.month];
+  const totalSlots = data ? data.avail.length + data.limited.length : 0;
+  document.getElementById('avail-count').textContent = `${totalSlots} slots`;
+  document.getElementById('next-slot-label').textContent = data ? data.nextSlot : '—';
+  renderCal();
+
+  // Restore any previously selected slot
+  const saved = sessionStorage.getItem('ve_slot');
+  if(saved) {
+    const d = JSON.parse(saved);
+    // pre-fill summary
+    updateSummary(d.date, d.time);
+  }
+}
+
+function renderCal() {
+  const cal = document.getElementById('cal-grid');
+  cal.innerHTML = '';
+  const dows = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  dows.forEach(d => {
+    const el = document.createElement('div'); el.className = 'cal-dow'; el.textContent = d; cal.appendChild(el);
+  });
+  document.getElementById('cal-month-label').textContent = `${months[calState.month]} ${calState.year}`;
+  const mn = calState.month; const yr = calState.year;
+  const firstDay = new Date(yr, mn, 1).getDay();
+  const offset = (firstDay + 6) % 7;
+  const days = new Date(yr, mn+1, 0).getDate();
+  const data = slotData[mn] || { avail: [], limited: [] };
+
+  for(let i=0;i<offset;i++) { const el=document.createElement('div'); el.className='cal-cell'; cal.appendChild(el); }
+
+  for(let d=1;d<=days;d++){
+    const el = document.createElement('div'); el.className = 'cal-cell';
+    const numEl = document.createElement('div'); numEl.className = 'cell-num'; numEl.textContent = d;
+    el.appendChild(numEl);
+
+    if(data.avail.includes(d)){
+      el.classList.add('avail');
+      const sub = document.createElement('div'); sub.className='cell-slots'; sub.textContent='6 slots'; el.appendChild(sub);
+      el.onclick = () => pickDate(el, d, 'avail');
+    } else if(data.limited.includes(d)){
+      el.classList.add('limited');
+      const sub = document.createElement('div'); sub.className='cell-slots'; sub.textContent='2 slots'; el.appendChild(sub);
+      el.onclick = () => pickDate(el, d, 'limited');
+    }
+    if(d === calState.pickedDate) el.classList.add('picked');
+    cal.appendChild(el);
+  }
+}
+
+function pickDate(el, day, type) {
+  document.querySelectorAll('.cal-cell').forEach(c => c.classList.remove('picked'));
+  el.classList.add('picked');
+  calState.pickedDate = day;
+  calState.pickedTime = null;
+  // reset time
+  document.getElementById('sum-time').textContent = 'Not selected';
+  document.getElementById('sum-time').className = 'sum-val empty';
+  document.getElementById('confirm-btn').disabled = true;
+
+  const panel = document.getElementById('time-slots-panel');
+  panel.classList.add('show');
+  document.getElementById('time-slots-title').textContent = `Available times — ${months[calState.month]} ${day}`;
+
+  const grid = document.getElementById('time-slot-grid');
+  grid.innerHTML = '';
+  const times = type === 'avail' ? timeSlotsByDay.avail : timeSlotsByDay.limited;
+  times.forEach(t => {
+    const btn = document.createElement('div');
+    btn.className = 'time-slot';
+    btn.innerHTML = `${t}<div class="ts-sub">~45 min</div>`;
+    btn.onclick = () => pickTime(btn, t);
+    grid.appendChild(btn);
+  });
+  // Update date in summary
+  document.getElementById('sum-date').textContent = `${months[calState.month]} ${day}, ${calState.year}`;
+  document.getElementById('sum-date').className = 'sum-val';
+}
+
+function pickTime(btn, time) {
+  document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('chosen-time'));
+  btn.classList.add('chosen-time');
+  calState.pickedTime = time;
+  document.getElementById('sum-time').textContent = time;
+  document.getElementById('sum-time').className = 'sum-val';
+  document.getElementById('confirm-btn').disabled = false;
+  updateSummary(
+    `${months[calState.month]} ${calState.pickedDate}, ${calState.year}`,
+    time
+  );
+}
+
+function updateSummary(date, time) {
+  document.getElementById('sum-date').textContent = date;
+  document.getElementById('sum-date').className = 'sum-val';
+  document.getElementById('sum-time').textContent = time;
+  document.getElementById('sum-time').className = 'sum-val';
+}
+
+function changeMonth(dir) {
+  calState.month += dir; calState.pickedDate = null; calState.pickedTime = null;
+  if(calState.month < 0){ calState.month = 11; calState.year--; }
+  if(calState.month > 11){ calState.month = 0; calState.year++; }
+  document.getElementById('time-slots-panel').classList.remove('show');
+  document.getElementById('confirm-btn').disabled = true;
+  const data = slotData[calState.month];
+  const totalSlots = data ? data.avail.length + data.limited.length : 0;
+  document.getElementById('avail-count').textContent = `${totalSlots} slots`;
+  document.getElementById('next-slot-label').textContent = data ? data.nextSlot : '—';
+  renderCal();
+}
+window.changeMonth = changeMonth;
+
+function setBilling(btn, cycle) {
+  document.querySelectorAll('.bill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  calState.billing = cycle;
+  const prices = cycle === 'monthly'
+    ? { basic:'₹499', priority:'₹999', totalBasic:'₹499/mo', totalPri:'₹999/mo' }
+    : { basic:'₹1,199', priority:'₹2,399', totalBasic:'₹1,199/qtr', totalPri:'₹2,399/qtr' };
+  document.getElementById('basic-price').textContent = prices.basic;
+  document.getElementById('priority-price').textContent = prices.priority;
+  document.getElementById('sum-total-price').textContent = calState.plan === 'basic' ? prices.totalBasic : prices.totalPri;
+}
+window.setBilling = setBilling;
+
+function selectPlan(el, plan) {
+  document.querySelectorAll('.plan-option').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  calState.plan = plan;
+  document.getElementById('sum-plan').textContent = plan === 'basic' ? 'Slot Monitor' : 'Priority Access';
+  const p = calState.billing === 'monthly'
+    ? (plan === 'basic' ? '₹499/mo' : '₹999/mo')
+    : (plan === 'basic' ? '₹1,199/qtr' : '₹2,399/qtr');
+  document.getElementById('sum-total-price').textContent = p;
+}
+window.selectPlan = selectPlan;
+
+function confirmBooking() {
+  if(!calState.pickedDate || !calState.pickedTime) return;
+  const slotLabel = `${months[calState.month]} ${calState.pickedDate}, ${calState.year} at ${calState.pickedTime} — German Embassy, New Delhi`;
+  sessionStorage.setItem('ve_slot', JSON.stringify({
+    date: `${months[calState.month]} ${calState.pickedDate}, ${calState.year}`,
+    time: calState.pickedTime,
+    label: slotLabel
+  }));
+  document.getElementById('success-slot-text').textContent = slotLabel;
+  document.getElementById('confirmSuccessPanel').style.display = 'flex';
+}
+window.confirmBooking = confirmBooking;
+
+function returnToApp() {
+  window.location.href = 'visa-application-v3.html';
+}
+window.returnToApp = returnToApp;
+
+function goBack() {
+  window.location.href = 'visa-application-v3.html';
+}
+window.goBack = goBack;
+
+initPage();
+</script>
+</body>
+</html>
